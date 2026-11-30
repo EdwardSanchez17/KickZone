@@ -18,7 +18,7 @@ $idCancha = filter_var($_GET['cancha'] ?? $_POST['id_cancha'] ?? null, FILTER_VA
 $cancha = $idCancha ? obtener_cancha_reservable($idCancha) : null;
 
 $errores = [];
-$seleccion = ['hora' => null, 'duracion' => 1, 'metodo' => 'YAPPY', 'notas' => '', 'implementos' => []];
+$seleccion = ['hora' => null, 'duracion' => 1, 'metodo' => 'YAPPY', 'referencia' => '', 'notas' => '', 'implementos' => []];
 
 $fechaTexto = es_post() ? post_texto('fecha') : get_texto('fecha');
 $fechaObj = validar_fecha_reserva($fechaTexto !== '' ? $fechaTexto : date('Y-m-d'));
@@ -39,6 +39,7 @@ if (es_post()) {
     $hora = filter_var($_POST['hora'] ?? null, FILTER_VALIDATE_INT);
     $duracion = filter_var($_POST['duracion'] ?? null, FILTER_VALIDATE_INT);
     $metodo = post_texto('metodo_pago');
+    $referencia = post_texto('referencia_pago');
     $notas = post_texto('notas');
 
     $implementos = [];
@@ -57,6 +58,7 @@ if (es_post()) {
         'hora'        => $hora === false ? null : $hora,
         'duracion'    => $duracion === false ? 1 : $duracion,
         'metodo'      => $metodo,
+        'referencia'  => $referencia,
         'notas'       => $notas,
         'implementos' => $implementos,
     ];
@@ -69,7 +71,7 @@ if (es_post()) {
         $errores[] = 'Selecciona la duración.';
     } elseif (!$errores) {
         try {
-            $reserva = crear_reserva($idCliente, $idCancha, $fecha, $hora, $duracion, $implementos, $metodo, $notas);
+            $reserva = crear_reserva($idCliente, $idCancha, $fecha, $hora, $duracion, $implementos, $metodo, $notas, $referencia);
             flash('success', sprintf('¡Reserva %s registrada! Total: $%s. El encargado verificará tu pago.',
                 $reserva['codigo'], number_format($reserva['total'], 2)));
             redirigir('cliente/comprobante.php?codigo=' . urlencode($reserva['codigo']));
@@ -239,6 +241,16 @@ require __DIR__ . '/../includes/header.php';
                                 <?php endforeach; ?>
                             </select>
                         </div>
+                        <div class="alert alert-light border small mb-3" id="infoMetodoPago" role="status"></div>
+
+                        <div class="mb-3" id="grupoReferenciaPago">
+                            <label for="referencia_pago" class="form-label">N.° de referencia / comprobante <span class="text-danger" id="reqReferencia">*</span></label>
+                            <input type="text" class="form-control" id="referencia_pago" name="referencia_pago"
+                                   maxlength="60" placeholder="Ej. YP-849201 o ACH-55210"
+                                   value="<?= e($seleccion['referencia']) ?>">
+                            <div class="form-text" id="ayudaReferencia">Indica el código de transacción para que el encargado valide tu pago.</div>
+                        </div>
+
                         <div class="mb-3">
                             <label for="notas" class="form-label">Notas (opcional)</label>
                             <textarea class="form-control" id="notas" name="notas" rows="2" maxlength="255"><?= e($seleccion['notas']) ?></textarea>

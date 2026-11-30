@@ -46,6 +46,7 @@ $claseActivo = static fn(string $clave): string => $activo === $clave ? ' active
                 <?php if (!tiene_rol(ROL_ADMIN, ROL_ENCARGADO)): ?>
                     <li class="nav-item"><a class="nav-link<?= $claseActivo('canchas') ?>" href="<?= e(url('index.php#canchas')) ?>">Canchas</a></li>
                     <li class="nav-item"><a class="nav-link<?= $claseActivo('implementos') ?>" href="<?= e(url('index.php#implementos')) ?>">Implementos</a></li>
+                    <li class="nav-item"><a class="nav-link<?= $claseActivo('resenas') ?>" href="<?= e(url('index.php#resenas')) ?>">Reseñas</a></li>
                 <?php endif; ?>
 
                 <?php if (tiene_rol(ROL_ADMIN)): ?>
@@ -54,6 +55,7 @@ $claseActivo = static fn(string $clave): string => $activo === $clave ? ' active
                     <li class="nav-item"><a class="nav-link<?= $claseActivo('implementos_admin') ?>" href="<?= e(url('admin/implementos.php')) ?>">Implementos</a></li>
                     <li class="nav-item"><a class="nav-link<?= $claseActivo('reservas_gestion') ?>" href="<?= e(url('encargado/reservas.php')) ?>">Reservas</a></li>
                     <li class="nav-item"><a class="nav-link<?= $claseActivo('usuarios') ?>" href="<?= e(url('admin/usuarios.php')) ?>">Usuarios</a></li>
+                    <li class="nav-item"><a class="nav-link<?= $claseActivo('reportes') ?>" href="<?= e(url('admin/reportes.php')) ?>">Reportes</a></li>
                 <?php elseif (tiene_rol(ROL_ENCARGADO)): ?>
                     <li class="nav-item"><a class="nav-link<?= $claseActivo('agenda') ?>" href="<?= e(url('encargado/dashboard.php')) ?>">Agenda del día</a></li>
                     <li class="nav-item"><a class="nav-link<?= $claseActivo('reservas_gestion') ?>" href="<?= e(url('encargado/reservas.php')) ?>">Reservas y pagos</a></li>

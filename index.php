@@ -35,15 +35,39 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($parametros);
 $canchas = $stmt->fetchAll();
 
-$implementos = $pdo->query(
-    "SELECT i.nombre, i.descripcion, i.precio_alquiler, i.stock_total, d.nombre AS deporte
-       FROM implementos i
-       LEFT JOIN deportes d ON d.id_deporte = i.id_deporte
-      WHERE i.estado = 'ACTIVO'
-      ORDER BY d.nombre, i.nombre"
-)->fetchAll();
+$sqlImp = "SELECT i.nombre, i.descripcion, i.precio_alquiler, i.stock_total, d.nombre AS deporte
+             FROM implementos i
+             LEFT JOIN deportes d ON d.id_deporte = i.id_deporte
+            WHERE i.estado = 'ACTIVO'";
+$paramsImp = [];
+if ($filtro) {
+    $sqlImp .= ' AND (i.id_deporte = :deporte OR i.id_deporte IS NULL)';
+    $paramsImp[':deporte'] = $filtro;
+}
+$sqlImp .= ' ORDER BY d.nombre, i.nombre';
+$stmtImp = $pdo->prepare($sqlImp);
+$stmtImp->execute($paramsImp);
+$implementos = $stmtImp->fetchAll();
 
 $totalCanchas = (int) $pdo->query("SELECT COUNT(*) FROM canchas WHERE estado <> 'INACTIVA'")->fetchColumn();
+$sqlResenas = "SELECT re.calificacion, re.comentario, re.fecha_resena,
+                      c.nombre AS cancha, d.nombre AS deporte,
+                      CONCAT(u.nombre, ' ', LEFT(u.apellido, 1), '.') AS jugador
+                 FROM resenas re
+                 JOIN canchas c ON c.id_cancha = re.id_cancha
+                 JOIN deportes d ON d.id_deporte = c.id_deporte
+                 JOIN usuarios u ON u.id_usuario = re.id_cliente
+                WHERE c.estado <> 'INACTIVA'";
+$paramsRes = [];
+if ($filtro) {
+    $sqlResenas .= ' AND c.id_deporte = :deporte';
+    $paramsRes[':deporte'] = $filtro;
+}
+$sqlResenas .= ' ORDER BY re.fecha_resena DESC LIMIT 6';
+
+$stmtRes = $pdo->prepare($sqlResenas);
+$stmtRes->execute($paramsRes);
+$ultimasResenas = $stmtRes->fetchAll();
 
 /** Icono FontAwesome según el deporte (lista blanca, nunca HTML libre desde la BD). */
 function icono_deporte(int $idDeporte): string
@@ -184,6 +208,41 @@ require __DIR__ . '/includes/header.php';
             <?php endforeach; ?>
         </div>
     </div>
+</section>
+<section id="resenas" class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+            <h2 class="kz-titulo-seccion mb-1">Opiniones de jugadores</h2>
+            <p class="text-muted mb-0">Reseñas verificadas de clientes que ya jugaron en nuestras canchas.</p>
+        </div>
+    </div>
+
+    <?php if (!$ultimasResenas): ?>
+        <div class="alert alert-light border text-muted">Aún no hay comentarios publicados para esta disciplina. ¡Sé el primero en jugar y calificar!</div>
+    <?php else: ?>
+        <div class="row g-3">
+            <?php foreach ($ultimasResenas as $rev): ?>
+                <?php $estrellas = (int) $rev['calificacion']; ?>
+                <div class="col-md-6 col-lg-4">
+                    <article class="kz-card p-3 h-100 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="kz-estrellas" aria-label="<?= $estrellas ?> de 5 estrellas">
+                                <?php for ($s = 1; $s <= 5; $s++): ?>
+                                    <i class="fa-<?= $s <= $estrellas ? 'solid' : 'regular' ?> fa-star"></i>
+                                <?php endfor; ?>
+                            </span>
+                            <span class="badge text-bg-light"><?= e($rev['deporte']) ?></span>
+                        </div>
+                        <p class="small mb-3 flex-grow-1">«<?= e($rev['comentario']) ?>»</p>
+                        <div class="border-top pt-2 d-flex justify-content-between align-items-center small text-muted">
+                            <span class="fw-semibold text-dark"><i class="fa-solid fa-circle-check text-success me-1"></i><?= e($rev['jugador']) ?></span>
+                            <span><?= e($rev['cancha']) ?> · <?= e(date('d/m/Y', strtotime($rev['fecha_resena']))) ?></span>
+                        </div>
+                    </article>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
 </section>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>

@@ -115,6 +115,35 @@
             $('bloques').scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
     });
+    // Instrucciones dinámicas por método de pago (Yappy, Transferencia, Tarjeta, Efectivo)
+    const selMetodo = $('metodo_pago');
+    const infoMetodo = $('infoMetodoPago');
+    const grupoRef = $('grupoReferenciaPago');
+    const inputRef = $('referencia_pago');
+    const reqRef = $('reqReferencia');
 
+    const textosPago = {
+        YAPPY: '<strong><i class="fa-solid fa-mobile-screen-button text-primary me-1"></i>Pago por Yappy:</strong> Busca <strong>@KickZonePA</strong> en el directorio de Yappy (o al <strong>6000-1234</strong>), envía el total y escribe abajo el número de comprobante.',
+        TRANSFERENCIA: '<strong><i class="fa-solid fa-building-columns text-primary me-1"></i>Transferencia ACH:</strong> Banco General · Cta. Corriente <strong>03-01-01-998877-2</strong> (KickZone Panamá S.A.). Ingresa el número de referencia abajo.',
+        TARJETA: '<strong><i class="fa-solid fa-credit-card text-primary me-1"></i>Pago con Tarjeta:</strong> Presenta tu tarjeta Visa/Mastercard en recepción o ingresa el código de autorización.',
+        EFECTIVO_CANCHA: '<strong><i class="fa-solid fa-money-bill-wave text-success me-1"></i>Efectivo en cancha:</strong> Paga en recepción <strong>15 minutos antes</strong> de tu hora reservada para mantener tu bloque activo.'
+    };
+
+    const actualizarMetodoPago = () => {
+        if (!selMetodo || !infoMetodo) return;
+        const m = selMetodo.value;
+        infoMetodo.innerHTML = textosPago[m] || '';
+        const esEfectivo = m === 'EFECTIVO_CANCHA';
+        const esObligatorio = (m === 'YAPPY' || m === 'TRANSFERENCIA');
+
+        if (grupoRef) grupoRef.classList.toggle('d-none', esEfectivo);
+        if (inputRef) inputRef.required = esObligatorio;
+        if (reqRef) reqRef.classList.toggle('d-none', !esObligatorio);
+    };
+
+    if (selMetodo) {
+        selMetodo.addEventListener('change', actualizarMetodoPago);
+        actualizarMetodoPago();
+    }
     recalcular(true);
 })();

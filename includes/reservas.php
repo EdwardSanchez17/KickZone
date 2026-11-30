@@ -176,7 +176,7 @@ function implementos_para_cancha(array $cancha, ?string $fecha = null, ?int $hor
  * @throws ReservaException si alguna regla de negocio no se cumple
  */
 function crear_reserva(int $idCliente, int $idCancha, string $fecha, int $horaInicio, int $duracion,
-                       array $implementos, string $metodoPago, string $notas): array
+                       array $implementos, string $metodoPago, string $notas, string $referenciaPago = ''): array
 {
     // --- Validaciones que no requieren la base de datos ---
     $fechaObj = validar_fecha_reserva($fecha);
@@ -195,6 +195,14 @@ function crear_reserva(int $idCliente, int $idCancha, string $fecha, int $horaIn
     if (!array_key_exists($metodoPago, METODOS_PAGO)) {
         throw new ReservaException('Selecciona un método de pago válido.');
     }
+        $requiereRef = in_array($metodoPago, ['YAPPY', 'TRANSFERENCIA'], true);
+    if ($requiereRef && mb_strlen($referenciaPago) < 4) {
+        throw new ReservaException('Ingresa el número de referencia o comprobante del pago por ' . METODOS_PAGO[$metodoPago] . '.');
+    }
+    if (mb_strlen($referenciaPago) > 60) {
+        throw new ReservaException('La referencia de pago no puede superar 60 caracteres.');
+    }
+
     if (mb_strlen($notas) > 255) {
         throw new ReservaException('Las notas no pueden superar 255 caracteres.');
     }

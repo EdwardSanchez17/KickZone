@@ -16,7 +16,8 @@ $idCliente = (int) $_SESSION['usuario']['id'];
 $stmt = $pdo->prepare(
     "SELECT r.id_reserva, r.codigo_reserva, r.fecha_reserva, r.hora_inicio, r.hora_fin, r.es_tarifa_nocturna,
             r.total_pagar, r.estado, c.nombre AS cancha, d.nombre AS deporte,
-            (SELECT p.estado_pago FROM pagos p WHERE p.id_reserva = r.id_reserva ORDER BY p.id_pago DESC LIMIT 1) AS estado_pago
+            (SELECT p.estado_pago FROM pagos p WHERE p.id_reserva = r.id_reserva ORDER BY p.id_pago DESC LIMIT 1) AS estado_pago,
+            (SELECT re.id_resena FROM resenas re WHERE re.id_reserva = r.id_reserva LIMIT 1) AS id_resena
        FROM reservas r
        JOIN canchas c ON c.id_cancha = r.id_cancha
        JOIN deportes d ON d.id_deporte = c.id_deporte
@@ -118,6 +119,15 @@ require __DIR__ . '/../includes/header.php';
                                 <button class="btn btn-sm btn-outline-danger" title="Cancelar"><i class="fa-solid fa-ban"></i></button>
                             </form>
                         <?php endif; ?>
+                        <?php if ($r['estado'] === 'COMPLETADA'): ?>
+                            <?php if ($r['id_resena'] === null): ?>
+                                <a href="<?= e(url('cliente/resena.php?codigo=' . urlencode($r['codigo_reserva']))) ?>"
+                                   class="btn btn-sm btn-outline-warning" title="Calificar cancha"><i class="fa-solid fa-star"></i></a>
+                            <?php else: ?>
+                                <span class="badge text-bg-light text-warning border" title="Ya calificaste esta reserva"><i class="fa-solid fa-star"></i></span>
+                            <?php endif; ?>
+                        <?php endif; ?>
+
                     </td>
                 </tr>
             <?php endforeach; ?>

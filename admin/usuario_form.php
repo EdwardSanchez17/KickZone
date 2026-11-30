@@ -128,7 +128,7 @@ require __DIR__ . '/../includes/header.php';
         <div class="alert alert-danger"><i class="fa-solid fa-circle-exclamation me-1"></i>Corrige los campos marcados en rojo.</div>
     <?php endif; ?>
 
-    <form method="post" action="<?= e(url($accionForm)) ?>" class="card kz-card p-4" novalidate>
+    <form method="post" action="<?= e(url($accionForm)) ?>" class="card kz-card p-4" autocomplete="off" novalidate>
         <?= csrf_campo() ?>
         <div class="row g-3">
             <div class="col-md-6">
