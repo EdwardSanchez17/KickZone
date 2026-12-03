@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/init.php';
+require_once __DIR__ . '/../includes/imagenes.php';
 requiere_rol(ROL_ADMIN);
 
 $pdo = db();
@@ -25,6 +26,7 @@ $cancha = [
     'tarifa_nocturna'      => '',
     'hora_inicio_nocturna' => '18:00',
     'estado'               => 'DISPONIBLE',
+    'imagen_url'           => '',
 ];
 
 if ($esEdicion) {
@@ -57,6 +59,7 @@ if (es_post()) {
         'tarifa_nocturna'      => post_texto('tarifa_nocturna'),
         'hora_inicio_nocturna' => post_texto('hora_inicio_nocturna'),
         'estado'               => post_texto('estado'),
+        'imagen_url'           => post_texto('imagen_url'),
     ];
 
     $idDeporte = filter_var($cancha['id_deporte'], FILTER_VALIDATE_INT);
@@ -90,6 +93,9 @@ if (es_post()) {
     if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $cancha['hora_inicio_nocturna'])) {
         $errores['hora_inicio_nocturna'] = 'Ingresa una hora válida (HH:MM).';
     }
+    if ($cancha['imagen_url'] !== '' && imagen_cancha_valida($cancha['imagen_url']) === null) {
+        $errores['imagen_url'] = 'Selecciona una imagen de la lista.';
+    }
     if (!in_array($cancha['estado'], $estados, true)) {
         $errores['estado'] = 'Selecciona un estado válido.';
     }
@@ -105,6 +111,7 @@ if (es_post()) {
             ':nocturna'    => round($tarifaNoche, 2),
             ':hora'        => $cancha['hora_inicio_nocturna'] . ':00',
             ':estado'      => $cancha['estado'],
+            ':imagen'      => $cancha['imagen_url'] !== '' ? $cancha['imagen_url'] : null,
         ];
 
         if ($esEdicion) {
@@ -114,16 +121,16 @@ if (es_post()) {
                     SET id_deporte = :deporte, nombre = :nombre, descripcion = :descripcion,
                         superficie = :superficie, capacidad_jugadores = :capacidad,
                         tarifa_diurna = :diurna, tarifa_nocturna = :nocturna,
-                        hora_inicio_nocturna = :hora, estado = :estado
+                        hora_inicio_nocturna = :hora, estado = :estado, imagen_url = :imagen
                   WHERE id_cancha = :id'
             )->execute($parametros);
             flash('success', 'Cancha «' . $cancha['nombre'] . '» actualizada correctamente.');
         } else {
             $pdo->prepare(
                 'INSERT INTO canchas (id_deporte, nombre, descripcion, superficie, capacidad_jugadores,
-                                      tarifa_diurna, tarifa_nocturna, hora_inicio_nocturna, estado)
+                                      tarifa_diurna, tarifa_nocturna, hora_inicio_nocturna, estado, imagen_url)
                  VALUES (:deporte, :nombre, :descripcion, :superficie, :capacidad,
-                         :diurna, :nocturna, :hora, :estado)'
+                         :diurna, :nocturna, :hora, :estado, :imagen)'
             )->execute($parametros);
             flash('success', 'Cancha «' . $cancha['nombre'] . '» creada correctamente.');
         }
@@ -221,6 +228,22 @@ require __DIR__ . '/../includes/header.php';
                 <input type="time" class="form-control<?= $invalido('hora_inicio_nocturna') ?>" id="hora_inicio_nocturna"
                        name="hora_inicio_nocturna" required value="<?= e($cancha['hora_inicio_nocturna']) ?>">
                 <div class="invalid-feedback"><?= e($errores['hora_inicio_nocturna'] ?? '') ?></div>
+            </div>
+            <div class="col-md-8">
+                <label for="imagen_url" class="form-label">Imagen de la cancha</label>
+                <select class="form-select<?= $invalido('imagen_url') ?>" id="imagen_url" name="imagen_url" data-preview="previewImagen">
+                    <option value="">Sin imagen (se usa el ícono del deporte)</option>
+                    <?php foreach (imagenes_canchas_disponibles() as $ruta => $nombre): ?>
+                        <option value="<?= e($ruta) ?>" data-src="<?= e(url($ruta)) ?>" <?= (string) $cancha['imagen_url'] === $ruta ? 'selected' : '' ?>><?= e($nombre) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <div class="invalid-feedback"><?= e($errores['imagen_url'] ?? '') ?></div>
+                <div class="form-text">Para usar fotos reales, copia archivos .jpg, .png o .webp a <code>assets/img/canchas/</code>.</div>
+            </div>
+            <div class="col-md-4">
+                <?php $imgActual = imagen_cancha_valida($cancha['imagen_url'] ?: null); ?>
+                <img id="previewImagen" src="<?= $imgActual ? e(url($imgActual)) : '' ?>" alt="Vista previa de la imagen"
+                     class="kz-preview-imagen<?= $imgActual ? '' : ' d-none' ?>">
             </div>
         </div>
 

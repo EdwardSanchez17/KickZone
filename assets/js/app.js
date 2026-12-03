@@ -62,6 +62,17 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    // Vista previa de imagen: <select data-preview="idDeLaImagen"> con <option data-src>
+    document.querySelectorAll('select[data-preview]').forEach((select) => {
+        const img = document.getElementById(select.dataset.preview);
+        if (!img) return;
+        select.addEventListener('change', () => {
+            const src = select.selectedOptions[0] ? select.selectedOptions[0].dataset.src : '';
+            img.classList.toggle('d-none', !src);
+            if (src) img.src = src;
+        });
+    });
+
     // Botón de imprimir comprobante: <button data-imprimir>
     document.querySelectorAll('[data-imprimir]').forEach((boton) => {
         boton.addEventListener('click', () => window.print());
