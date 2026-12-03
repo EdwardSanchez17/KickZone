@@ -6,9 +6,11 @@
  *   $activo  (string) clave del enlace activo del menú
  */
 
-$titulo = isset($titulo) ? $titulo . ' | ' . APP_NOMBRE : APP_NOMBRE . ' — Centro Deportivo Integral';
+// Nombres propios del encabezado: no se reutilizan $titulo ni $u porque las
+// páginas los siguen usando después de incluir este archivo (formularios).
+$tituloPestana = isset($titulo) ? $titulo . ' | ' . APP_NOMBRE : APP_NOMBRE . ' — Centro Deportivo Integral';
 $activo = $activo ?? '';
-$u = usuario_actual();
+$usuarioMenu = usuario_actual();
 
 /** Devuelve la clase "active" para el enlace del menú actual. */
 $claseActivo = static fn(string $clave): string => $activo === $clave ? ' active' : '';
@@ -18,7 +20,7 @@ $claseActivo = static fn(string $clave): string => $activo === $clave ? ' active
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($titulo) ?></title>
+    <title><?= e($tituloPestana) ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -73,11 +75,11 @@ $claseActivo = static fn(string $clave): string => $activo === $clave ? ' active
                 <?php endif; ?>
             </ul>
 
-            <?php if ($u): ?>
+            <?php if ($usuarioMenu): ?>
                 <div class="d-flex align-items-center gap-2">
                     <span class="navbar-text small">
-                        <i class="fa-solid fa-circle-user me-1"></i><?= e($u['nombre']) ?>
-                        <span class="badge kz-badge-rol ms-1"><?= e($u['rol']) ?></span>
+                        <i class="fa-solid fa-circle-user me-1"></i><?= e($usuarioMenu['nombre']) ?>
+                        <span class="badge kz-badge-rol ms-1"><?= e($usuarioMenu['rol']) ?></span>
                     </span>
                     <form action="<?= e(url('logout.php')) ?>" method="post" class="m-0">
                         <?= csrf_campo() ?>
