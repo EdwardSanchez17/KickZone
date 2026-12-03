@@ -73,9 +73,24 @@ $stmtCanchas = $pdo->prepare(
 $stmtCanchas->execute([':desde' => $desde, ':hasta' => $hasta]);
 $porCancha = $stmtCanchas->fetchAll();
 
+$stmtImp = $pdo->prepare(
+    "SELECT i.nombre, COALESCE(d.nombre, 'Multideporte') AS deporte,
+            SUM(ri.cantidad) AS unidades, COUNT(DISTINCT ri.id_reserva) AS reservas,
+            SUM(ri.subtotal) AS ingresos
+       FROM reserva_implementos ri
+       JOIN reservas r ON r.id_reserva = ri.id_reserva
+       JOIN implementos i ON i.id_implemento = ri.id_implemento
+       LEFT JOIN deportes d ON d.id_deporte = i.id_deporte
+      WHERE r.fecha_reserva BETWEEN :desde AND :hasta
+        AND r.estado <> 'CANCELADA'
+      GROUP BY i.id_implemento, i.nombre, d.nombre
+      ORDER BY unidades DESC, ingresos DESC"
+);
+$stmtImp->execute([':desde' => $desde, ':hasta' => $hasta]);
+$porImplemento = $stmtImp->fetchAll();
+
 $titulo = 'Reportes financieros y ocupación';
 $activo = 'reportes';
-$scriptsExtra = ['assets/js/comprobante.js'];
 require __DIR__ . '/../includes/header.php';
 ?>
 <div class="container py-4">
@@ -203,6 +218,41 @@ require __DIR__ . '/../includes/header.php';
                                 <td class="text-center"><?= (int) $c['reservas_activas'] ?></td>
                                 <td class="text-center"><?= (int) $c['horas_reservadas'] ?> h</td>
                                 <td class="text-end fw-bold kz-tarifa-dia">$<?= e(number_format((float) $c['ingresos'], 2)) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card kz-card">
+                <div class="card-header bg-white fw-bold">
+                    <i class="fa-solid fa-boxes-stacked me-1 text-kz-ambar"></i>Implementos más solicitados
+                </div>
+                <div class="table-responsive">
+                    <table class="table kz-tabla mb-0">
+                        <thead>
+                        <tr>
+                            <th>Implemento</th>
+                            <th>Disciplina</th>
+                            <th class="text-center">Unidades alquiladas</th>
+                            <th class="text-center">Reservas</th>
+                            <th class="text-end">Ingresos</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <?php if (!$porImplemento): ?>
+                            <tr><td colspan="5" class="text-center text-muted py-4">No se alquilaron implementos en este rango de fechas.</td></tr>
+                        <?php endif; ?>
+                        <?php foreach ($porImplemento as $i): ?>
+                            <tr>
+                                <td class="fw-semibold"><?= e($i['nombre']) ?></td>
+                                <td><span class="badge text-bg-light"><?= e($i['deporte']) ?></span></td>
+                                <td class="text-center"><?= (int) $i['unidades'] ?></td>
+                                <td class="text-center"><?= (int) $i['reservas'] ?></td>
+                                <td class="text-end fw-bold kz-tarifa-dia">$<?= e(number_format((float) $i['ingresos'], 2)) ?></td>
                             </tr>
                         <?php endforeach; ?>
                         </tbody>
