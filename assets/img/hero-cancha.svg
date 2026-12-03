@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Cancha de fútbol iluminada de noche">
+<title>Cancha de fútbol iluminada de noche</title>
+<defs>
+<linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081626"/><stop offset="1" stop-color="#12304A"/></linearGradient>
+<radialGradient id="luz" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFF7D6" stop-opacity="0.75"/><stop offset="0.4" stop-color="#FFF7D6" stop-opacity="0.18"/><stop offset="1" stop-color="#FFF7D6" stop-opacity="0"/></radialGradient>
+<linearGradient id="grama" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F6E3A"/><stop offset="1" stop-color="#2FA24F"/></linearGradient>
+<clipPath id="campo"><polygon points="430,250 1170,250 1600,600 0,600"/></clipPath>
+</defs>
+<rect width="1600" height="600" fill="url(#cielo)"/>
+<!-- reflectores -->
+<g>
+<ellipse cx="180" cy="70" rx="260" ry="200" fill="url(#luz)"/>
+<ellipse cx="1420" cy="70" rx="260" ry="200" fill="url(#luz)"/>
+<ellipse cx="620" cy="40" rx="200" ry="150" fill="url(#luz)" opacity="0.6"/>
+<ellipse cx="980" cy="40" rx="200" ry="150" fill="url(#luz)" opacity="0.6"/>
+<rect x="176" y="70" width="8" height="190" fill="#3B5470"/>
+<rect x="1416" y="70" width="8" height="190" fill="#3B5470"/>
+<rect x="140" y="52" width="80" height="22" rx="4" fill="#E8EEF5"/>
+<rect x="1380" y="52" width="80" height="22" rx="4" fill="#E8EEF5"/>
+</g>
+<!-- malla del fondo -->
+<g stroke="#2C4A68" stroke-width="2" opacity="0.7">
+<line x1="300" y1="180" x2="1300" y2="180"/>
+<line x1="300" y1="215" x2="1300" y2="215"/>
+<g stroke-width="1.5">
+<line x1="400" y1="160" x2="400" y2="250"/><line x1="500" y1="160" x2="500" y2="250"/><line x1="600" y1="160" x2="600" y2="250"/><line x1="700" y1="160" x2="700" y2="250"/><line x1="800" y1="160" x2="800" y2="250"/><line x1="900" y1="160" x2="900" y2="250"/><line x1="1000" y1="160" x2="1000" y2="250"/><line x1="1100" y1="160" x2="1100" y2="250"/><line x1="1200" y1="160" x2="1200" y2="250"/>
+</g>
+</g>
+<!-- campo en perspectiva -->
+<polygon points="430,250 1170,250 1600,600 0,600" fill="url(#grama)"/>
+<g clip-path="url(#campo)" fill="#ffffff" opacity="0.06">
+<polygon points="430,250 522,250 200,600 0,600"/>
+<polygon points="615,250 707,250 600,600 400,600"/>
+<polygon points="800,250 892,250 1000,600 800,600"/>
+<polygon points="985,250 1077,250 1400,600 1200,600"/>
+</g>
+<!-- líneas -->
+<g fill="none" stroke="#F2F6F2" stroke-width="4" opacity="0.9">
+<polygon points="460,265 1140,265 1520,590 80,590"/>
+<line x1="270" y1="430" x2="1330" y2="430"/>
+<ellipse cx="800" cy="430" rx="190" ry="55"/>
+<polygon points="650,265 950,265 980,310 620,310"/>
+<polygon points="700,265 900,265 910,282 690,282"/>
+</g>
+<circle cx="800" cy="430" r="6" fill="#F2F6F2"/>
+<!-- portería del fondo -->
+<g fill="none" stroke="#F2F6F2" stroke-width="4">
+<path d="M740 265 V225 H860 V265"/>
+</g>
+<!-- balón -->
+<circle cx="905" cy="468" r="20" fill="#ffffff"/>
+<polygon points="905,458 915,465 911,477 899,477 895,465" fill="#14212D"/>
+<ellipse cx="910" cy="492" rx="22" ry="5" fill="#000" opacity="0.25"/>
+</svg>

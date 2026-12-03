@@ -67,7 +67,11 @@ body {
 
 /* --- Hero portal --- */
 .kz-hero {
-    background: linear-gradient(135deg, var(--kz-azul) 0%, var(--kz-azul-claro) 60%, #1E6B4A 100%);
+    /* Capa oscura encima de la ilustración para que el texto se lea bien */
+    background:
+        linear-gradient(90deg, rgba(11, 31, 51, .94) 0%, rgba(18, 48, 74, .82) 45%, rgba(18, 48, 74, .45) 100%),
+        url("../img/hero-cancha.svg") center bottom / cover no-repeat,
+        var(--kz-azul);
     color: #fff;
     padding: 4.5rem 0 4rem;
 }
