@@ -117,7 +117,10 @@ require __DIR__ . '/../includes/header.php';
         </div>
         <div class="col-lg-3">
             <div class="card kz-card">
-                <div class="card-header bg-white fw-bold"><i class="fa-solid fa-map-location-dot me-1"></i>Estado de canchas</div>
+                <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                    <span><i class="fa-solid fa-map-location-dot me-1"></i>Estado de canchas</span>
+                    <a href="<?= e(url('encargado/canchas.php')) ?>" class="small">Cambiar</a>
+                </div>
                 <ul class="list-group list-group-flush">
                     <?php foreach ($canchas as $c): ?>
                         <li class="list-group-item d-flex justify-content-between align-items-center small">
