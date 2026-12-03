@@ -165,19 +165,19 @@ INSERT INTO usuarios (id_rol, nombre, apellido, correo, telefono, password_hash)
 (3, 'Carlos', 'Mendoza', 'carlos.mendoza@correo.pa', '6000-1006', '$2y$10$/oNSI3.dkQvj5G9gARkTRu/MSl6Lv55FBwFGYcvCpxN83/7wQJd46'),
 (3, 'Lucía', 'Herrera', 'lucia.herrera@correo.pa', '6000-1007', '$2y$10$/oNSI3.dkQvj5G9gARkTRu/MSl6Lv55FBwFGYcvCpxN83/7wQJd46');
 
-INSERT INTO deportes (id_deporte, nombre, descripcion) VALUES
-(1, 'Fútbol 5', 'Canchas rápidas de grama sintética FIFA Quality para partidos 5 vs 5.'),
-(2, 'Fútbol 7', 'Canchas amplias al aire libre con iluminación LED profesional para 7 vs 7.'),
-(3, 'Pádel', 'Pistas panorámicas de cristal templado y césped fibrilado.'),
-(4, 'Baloncesto', 'Cancha techada de tabloncillo sintético con aros profesionales.');
+INSERT INTO deportes (id_deporte, nombre, descripcion, icono) VALUES
+(1, 'Fútbol 5', 'Canchas rápidas de grama sintética FIFA Quality para partidos 5 vs 5.', 'fa-futbol'),
+(2, 'Fútbol 7', 'Canchas amplias al aire libre con iluminación LED profesional para 7 vs 7.', 'fa-futbol'),
+(3, 'Pádel', 'Pistas panorámicas de cristal templado y césped fibrilado.', 'fa-table-tennis-paddle-ball'),
+(4, 'Baloncesto', 'Cancha techada de tabloncillo sintético con aros profesionales.', 'fa-basketball');
 
 INSERT INTO canchas (id_deporte, nombre, descripcion, superficie, capacidad_jugadores, tarifa_diurna, tarifa_nocturna, imagen_url) VALUES
-(1, 'Arena KickZone 1 (Techada)', 'Cancha Fútbol 5 techada con grama sintética de última generación y bancas techadas.', 'Grama Sintética', 10, 35.00, 45.00, 'assets/img/futbol5_1.jpg'),
-(1, 'Arena KickZone 2 (VIP)', 'Cancha Fútbol 5 con marcador electrónico, iluminación LED anti-deslumbramiento y zona de hidratación.', 'Grama Sintética', 10, 40.00, 50.00, 'assets/img/futbol5_2.jpg'),
-(2, 'Estadio Norte Fútbol 7', 'Cancha reglamentaria Fútbol 7 ideal para ligas empresariales y torneos nocturnos.', 'Grama Sintética Pro', 14, 55.00, 70.00, 'assets/img/futbol7_1.jpg'),
-(3, 'Pista Pádel Panorámica A', 'Pista de pádel con paredes de vidrio templado de 12mm y reflectores LED.', 'Césped Azul Pádel', 4, 24.00, 32.00, 'assets/img/padel_1.jpg'),
-(3, 'Pista Pádel Panorámica B', 'Pista de pádel climatizada lateralmente con superficie de alto rebote.', 'Césped Azul Pádel', 4, 24.00, 32.00, 'assets/img/padel_2.jpg'),
-(4, 'Duela Central Baloncesto', 'Cancha techada de baloncesto con tableros de acrílico templado y reloj de 24 segundos.', 'Tabloncillo Sintético', 10, 30.00, 38.00, 'assets/img/basket_1.jpg');
+(1, 'Arena KickZone 1 (Techada)', 'Cancha Fútbol 5 techada con grama sintética de última generación y bancas techadas.', 'Grama Sintética', 10, 35.00, 45.00, 'assets/img/canchas/futbol5.svg'),
+(1, 'Arena KickZone 2 (VIP)', 'Cancha Fútbol 5 con marcador electrónico, iluminación LED anti-deslumbramiento y zona de hidratación.', 'Grama Sintética', 10, 40.00, 50.00, 'assets/img/canchas/futbol5.svg'),
+(2, 'Estadio Norte Fútbol 7', 'Cancha reglamentaria Fútbol 7 ideal para ligas empresariales y torneos nocturnos.', 'Grama Sintética Pro', 14, 55.00, 70.00, 'assets/img/canchas/futbol7.svg'),
+(3, 'Pista Pádel Panorámica A', 'Pista de pádel con paredes de vidrio templado de 12mm y reflectores LED.', 'Césped Azul Pádel', 4, 24.00, 32.00, 'assets/img/canchas/padel.svg'),
+(3, 'Pista Pádel Panorámica B', 'Pista de pádel climatizada lateralmente con superficie de alto rebote.', 'Césped Azul Pádel', 4, 24.00, 32.00, 'assets/img/canchas/padel.svg'),
+(4, 'Duela Central Baloncesto', 'Cancha techada de baloncesto con tableros de acrílico templado y reloj de 24 segundos.', 'Tabloncillo Sintético', 10, 30.00, 38.00, 'assets/img/canchas/baloncesto.svg');
 
 INSERT INTO implementos (id_deporte, nombre, descripcion, precio_alquiler, stock_total) VALUES
 (1, 'Balón Profesional Fútbol #5', 'Balón cosido térmicamente de alta presión.', 3.50, 15),
