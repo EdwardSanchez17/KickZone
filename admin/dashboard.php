@@ -33,6 +33,17 @@ $ingresosTurno = $pdo->query(
 $ingresoDia = (float) ($ingresosTurno[0] ?? 0);
 $ingresoNoche = (float) ($ingresosTurno[1] ?? 0);
 
+$topImplementos = $pdo->query(
+    "SELECT i.nombre, SUM(ri.cantidad) AS unidades
+       FROM reserva_implementos ri
+       JOIN reservas r ON r.id_reserva = ri.id_reserva
+       JOIN implementos i ON i.id_implemento = ri.id_implemento
+      WHERE r.estado <> 'CANCELADA'
+      GROUP BY i.id_implemento, i.nombre
+      ORDER BY unidades DESC, i.nombre
+      LIMIT 5"
+)->fetchAll();
+
 $topCanchas = $pdo->query(
     "SELECT c.nombre, COUNT(r.id_reserva) AS total
        FROM canchas c
@@ -159,6 +170,22 @@ require __DIR__ . '/../includes/header.php';
                     </div>
                     <div class="small text-muted"><i class="fa-solid fa-users me-1"></i><?= (int) $kpi['clientes'] ?> clientes registrados</div>
                 </div>
+            </div>
+
+            <div class="card kz-card mt-4">
+                <div class="card-header bg-white fw-bold"><i class="fa-solid fa-boxes-stacked me-1"></i>Implementos más solicitados</div>
+                <ul class="list-group list-group-flush">
+                    <?php if (!$topImplementos): ?>
+                        <li class="list-group-item small text-muted">Aún no se han alquilado implementos.</li>
+                    <?php endif; ?>
+                    <?php foreach ($topImplementos as $ti): ?>
+                        <li class="list-group-item d-flex justify-content-between small">
+                            <span><?= e($ti['nombre']) ?></span>
+                            <span class="fw-semibold"><?= (int) $ti['unidades'] ?> u.</span>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+                <div class="card-footer bg-white small"><a href="<?= e(url('admin/reportes.php')) ?>">Ver reporte completo</a></div>
             </div>
         </div>
     </div>
