@@ -292,3 +292,23 @@ function get_texto(string $campo): string
     $valor = $_GET[$campo] ?? '';
     return is_string($valor) ? trim($valor) : '';
 }
+
+/* ---------------------------------------------------------------------------
+ * Íconos permitidos para los deportes (lista blanca: nunca se imprime una
+ * clase CSS tomada de la BD sin validarla contra esta lista)
+ * ------------------------------------------------------------------------- */
+const ICONOS_DEPORTE = [
+    'fa-futbol'                  => 'Balón de fútbol',
+    'fa-table-tennis-paddle-ball' => 'Pala y pelota (pádel/tenis)',
+    'fa-basketball'              => 'Balón de baloncesto',
+    'fa-volleyball'              => 'Balón de voleibol',
+    'fa-baseball'                => 'Béisbol',
+    'fa-person-running'          => 'Atletismo',
+    'fa-person-swimming'         => 'Natación',
+    'fa-medal'                   => 'Medalla (genérico)',
+];
+
+function icono_deporte_valido(?string $icono): string
+{
+    return ($icono !== null && array_key_exists($icono, ICONOS_DEPORTE)) ? $icono : 'fa-medal';
+}
