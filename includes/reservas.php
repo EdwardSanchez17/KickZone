@@ -195,7 +195,8 @@ function crear_reserva(int $idCliente, int $idCancha, string $fecha, int $horaIn
     if (!array_key_exists($metodoPago, METODOS_PAGO)) {
         throw new ReservaException('Selecciona un método de pago válido.');
     }
-        $requiereRef = in_array($metodoPago, ['YAPPY', 'TRANSFERENCIA'], true);
+    $referenciaPago = trim($referenciaPago);
+    $requiereRef = in_array($metodoPago, ['YAPPY', 'TRANSFERENCIA'], true);
     if ($requiereRef && mb_strlen($referenciaPago) < 4) {
         throw new ReservaException('Ingresa el número de referencia o comprobante del pago por ' . METODOS_PAGO[$metodoPago] . '.');
     }
@@ -325,9 +326,14 @@ function crear_reserva(int $idCliente, int $idCancha, string $fecha, int $horaIn
 
         // 7. Pago pendiente de verificación por el encargado
         $pdo->prepare(
-            "INSERT INTO pagos (id_reserva, metodo_pago, monto, estado_pago)
-             VALUES (:reserva, :metodo, :monto, 'PENDIENTE')"
-        )->execute([':reserva' => $idReserva, ':metodo' => $metodoPago, ':monto' => $total]);
+            "INSERT INTO pagos (id_reserva, metodo_pago, referencia_pago, monto, estado_pago)
+             VALUES (:reserva, :metodo, NULLIF(:referencia, ''), :monto, 'PENDIENTE')"
+        )->execute([
+            ':reserva'    => $idReserva,
+            ':metodo'     => $metodoPago,
+            ':referencia' => $referenciaPago,
+            ':monto'      => $total,
+        ]);
 
         $pdo->commit();
         return ['id' => $idReserva, 'codigo' => $codigo, 'total' => $total];
