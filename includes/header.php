@@ -51,14 +51,22 @@ $claseActivo = static fn(string $clave): string => $activo === $clave ? ' active
 
                 <?php if (tiene_rol(ROL_ADMIN)): ?>
                     <li class="nav-item"><a class="nav-link<?= $claseActivo('dashboard') ?>" href="<?= e(url('admin/dashboard.php')) ?>">Dashboard</a></li>
-                    <li class="nav-item"><a class="nav-link<?= $claseActivo('admin_canchas') ?>" href="<?= e(url('admin/canchas.php')) ?>">Canchas</a></li>
-                    <li class="nav-item"><a class="nav-link<?= $claseActivo('implementos_admin') ?>" href="<?= e(url('admin/implementos.php')) ?>">Implementos</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle<?= in_array($activo, ['admin_canchas', 'deportes', 'implementos_admin'], true) ? ' active' : '' ?>"
+                           href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Catálogo</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="<?= e(url('admin/canchas.php')) ?>"><i class="fa-solid fa-map-location-dot me-2"></i>Canchas</a></li>
+                            <li><a class="dropdown-item" href="<?= e(url('admin/deportes.php')) ?>"><i class="fa-solid fa-medal me-2"></i>Deportes</a></li>
+                            <li><a class="dropdown-item" href="<?= e(url('admin/implementos.php')) ?>"><i class="fa-solid fa-boxes-stacked me-2"></i>Implementos</a></li>
+                        </ul>
+                    </li>
                     <li class="nav-item"><a class="nav-link<?= $claseActivo('reservas_gestion') ?>" href="<?= e(url('encargado/reservas.php')) ?>">Reservas</a></li>
                     <li class="nav-item"><a class="nav-link<?= $claseActivo('usuarios') ?>" href="<?= e(url('admin/usuarios.php')) ?>">Usuarios</a></li>
                     <li class="nav-item"><a class="nav-link<?= $claseActivo('reportes') ?>" href="<?= e(url('admin/reportes.php')) ?>">Reportes</a></li>
                 <?php elseif (tiene_rol(ROL_ENCARGADO)): ?>
                     <li class="nav-item"><a class="nav-link<?= $claseActivo('agenda') ?>" href="<?= e(url('encargado/dashboard.php')) ?>">Agenda del día</a></li>
                     <li class="nav-item"><a class="nav-link<?= $claseActivo('reservas_gestion') ?>" href="<?= e(url('encargado/reservas.php')) ?>">Reservas y pagos</a></li>
+                    <li class="nav-item"><a class="nav-link<?= $claseActivo('canchas_estado') ?>" href="<?= e(url('encargado/canchas.php')) ?>">Canchas</a></li>
                 <?php elseif (tiene_rol(ROL_CLIENTE)): ?>
                     <li class="nav-item"><a class="nav-link<?= $claseActivo('reservar') ?>" href="<?= e(url('cliente/reservar.php')) ?>">Reservar</a></li>
                     <li class="nav-item"><a class="nav-link<?= $claseActivo('mis_reservas') ?>" href="<?= e(url('cliente/panel.php')) ?>">Mis reservas</a></li>
