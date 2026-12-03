@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/includes/init.php';
+require_once __DIR__ . '/includes/imagenes.php';
 
 $pdo = db();
 
@@ -17,7 +18,7 @@ $filtro = filter_var($_GET['deporte'] ?? null, FILTER_VALIDATE_INT);
 $filtro = ($filtro !== false && in_array($filtro, $idsDeportes, true)) ? $filtro : null;
 
 $sql = "SELECT c.id_cancha, c.id_deporte, c.nombre, c.descripcion, c.superficie, c.capacidad_jugadores,
-               c.tarifa_diurna, c.tarifa_nocturna, c.hora_inicio_nocturna, c.estado,
+               c.tarifa_diurna, c.tarifa_nocturna, c.hora_inicio_nocturna, c.estado, c.imagen_url,
                d.nombre AS deporte, d.icono,
                ROUND(AVG(re.calificacion), 1) AS promedio, COUNT(re.id_resena) AS total_resenas
           FROM canchas c
@@ -69,16 +70,6 @@ $stmtRes = $pdo->prepare($sqlResenas);
 $stmtRes->execute($paramsRes);
 $ultimasResenas = $stmtRes->fetchAll();
 
-/** Icono FontAwesome según el deporte (lista blanca, nunca HTML libre desde la BD). */
-function icono_deporte(int $idDeporte): string
-{
-    return match ($idDeporte) {
-        1, 2    => 'fa-futbol',
-        3       => 'fa-table-tennis-paddle-ball',
-        4       => 'fa-basketball',
-        default => 'fa-medal',
-    };
-}
 
 $titulo = null;
 $activo = 'inicio';
@@ -127,7 +118,7 @@ require __DIR__ . '/includes/header.php';
             <?php foreach ($deportes as $d): ?>
                 <a href="<?= e(url('index.php?deporte=' . (int) $d['id_deporte'] . '#canchas')) ?>"
                    class="btn btn-sm btn-outline-secondary<?= $filtro === (int) $d['id_deporte'] ? ' active' : '' ?>">
-                    <i class="fa-solid <?= e(icono_deporte((int) $d['id_deporte'])) ?> me-1"></i><?= e($d['nombre']) ?>
+                    <i class="fa-solid <?= e(icono_deporte_valido($d['icono'])) ?> me-1"></i><?= e($d['nombre']) ?>
                 </a>
             <?php endforeach; ?>
         </div>
@@ -142,9 +133,14 @@ require __DIR__ . '/includes/header.php';
             <?php $idDep = (int) $c['id_deporte']; ?>
             <div class="col-sm-6 col-lg-4">
                 <article class="kz-card h-100 d-flex flex-column">
-                    <div class="kz-card-portada kz-portada-<?= $idDep <= 4 ? $idDep : 0 ?>">
-                        <i class="fa-solid <?= e(icono_deporte($idDep)) ?>"></i>
-                    </div>
+                    <?php $img = imagen_cancha_valida($c['imagen_url']); ?>
+                    <?php if ($img): ?>
+                        <img src="<?= e(url($img)) ?>" class="kz-card-imagen" alt="<?= e($c['nombre']) ?>" loading="lazy">
+                    <?php else: ?>
+                        <div class="kz-card-portada kz-portada-<?= $idDep <= 4 ? $idDep : 0 ?>">
+                            <i class="fa-solid <?= e(icono_deporte_valido($c['icono'])) ?>"></i>
+                        </div>
+                    <?php endif; ?>
                     <div class="p-3 d-flex flex-column flex-grow-1">
                         <div class="d-flex justify-content-between align-items-start mb-1">
                             <span class="badge text-bg-light"><?= e($c['deporte']) ?></span>
