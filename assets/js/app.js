@@ -5,6 +5,28 @@
  */
 document.addEventListener('DOMContentLoaded', () => {
 
+    // Cierra el menú móvil al elegir una sección y actualiza su etiqueta accesible.
+    const menuPrincipal = document.getElementById('menuPrincipal');
+    const botonMenu = document.querySelector('[data-bs-target="#menuPrincipal"]');
+    if (menuPrincipal && botonMenu) {
+        menuPrincipal.addEventListener('shown.bs.collapse', () => botonMenu.setAttribute('aria-label', 'Cerrar menú principal'));
+        menuPrincipal.addEventListener('hidden.bs.collapse', () => botonMenu.setAttribute('aria-label', 'Abrir menú principal'));
+        menuPrincipal.querySelectorAll('.nav-link:not([data-bs-toggle]), .kz-primary-links .dropdown-item[href]').forEach((enlace) => {
+            enlace.addEventListener('click', () => {
+                if (window.getComputedStyle(botonMenu).display === 'none' || !window.bootstrap) return;
+                const cerrarMenu = () => window.bootstrap.Collapse.getOrCreateInstance(menuPrincipal, {toggle: false}).hide();
+                if (menuPrincipal.classList.contains('collapsing')) {
+                    menuPrincipal.addEventListener('shown.bs.collapse', cerrarMenu, {once: true});
+                } else if (menuPrincipal.classList.contains('show')) {
+                    cerrarMenu();
+                }
+            });
+        });
+    }
+
+
+
+
     // Confirmación antes de acciones destructivas: <form data-confirmar="¿Seguro?">
     document.querySelectorAll('form[data-confirmar]').forEach((form) => {
         form.addEventListener('submit', (ev) => {

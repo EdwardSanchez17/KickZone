@@ -28,5 +28,16 @@ function imagenes_canchas_disponibles(): array
 /** Devuelve la ruta si es una imagen válida de la carpeta; si no, null. */
 function imagen_cancha_valida(?string $ruta): ?string
 {
-    return ($ruta !== null && array_key_exists($ruta, imagenes_canchas_disponibles())) ? $ruta : null;
+    $disponibles = imagenes_canchas_disponibles();
+    // Las ilustraciones iniciales del catálogo tienen ahora una versión fotográfica.
+    $equivalencias = [
+        'assets/img/canchas/futbol5.svg' => 'assets/img/canchas/futbol5-foto.png',
+        'assets/img/canchas/futbol7.svg' => 'assets/img/canchas/futbol7-foto.png',
+        'assets/img/canchas/padel.svg' => 'assets/img/canchas/padel-foto.png',
+        'assets/img/canchas/baloncesto.svg' => 'assets/img/canchas/baloncesto-foto.png',
+    ];
+    if ($ruta !== null && isset($equivalencias[$ruta], $disponibles[$equivalencias[$ruta]])) {
+        return $equivalencias[$ruta];
+    }
+    return ($ruta !== null && array_key_exists($ruta, $disponibles)) ? $ruta : null;
 }

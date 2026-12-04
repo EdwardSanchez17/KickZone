@@ -76,35 +76,40 @@ $activo = 'inicio';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<section class="kz-hero">
-    <div class="container">
-        <div class="row align-items-center g-4">
-            <div class="col-lg-7">
-                <span class="badge bg-success bg-opacity-25 text-white mb-3">
-                    <i class="fa-solid fa-bolt me-1"></i>Reservas en línea 24/7
-                </span>
-                <h1 class="display-5 mb-3">Reserva tu cancha en segundos.</h1>
-                <p class="lead mb-4">
-                    Consulta disponibilidad en tiempo real, reserva Fútbol 5, Fútbol 7, Pádel o Baloncesto
-                    y alquila implementos en un solo paso.
-                </p>
-                <div class="d-flex flex-wrap gap-2">
-                    <a href="#canchas" class="btn btn-kz-verde btn-lg"><i class="fa-solid fa-calendar-check me-1"></i>Ver canchas</a>
-                    <?php if (!esta_autenticado()): ?>
-                        <a href="<?= e(url('registro.php')) ?>" class="btn btn-outline-light btn-lg">Crear cuenta gratis</a>
-                    <?php endif; ?>
-                </div>
+<section class="kz-hero" aria-labelledby="tituloPortal">
+    <div class="container kz-hero-layout">
+        <div class="kz-hero-copy">
+            <p class="kz-eyebrow"><span></span> Más deporte. Más momentos juntos.</p>
+            <h1 id="tituloPortal">Arma tu equipo.<br>Encuentra tu<br><span>cancha.</span></h1>
+            <p class="kz-hero-description">Fútbol 5, Fútbol 7, Pádel y Baloncesto. Explora nuestras canchas, compara tarifas y prepara tu próximo partido.</p>
+            <div class="kz-hero-actions">
+                <a href="#canchas" class="btn kz-btn-lime kz-btn-hero"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i>Explorar canchas</a>
+                <?php if (!esta_autenticado()): ?>
+                    <a href="<?= e(url('registro.php')) ?>" class="btn kz-btn-ghost kz-btn-hero">Crear mi cuenta</a>
+                <?php else: ?>
+                    <a href="<?= e(url(ruta_inicio_rol($usuarioMenu['rol']))) ?>" class="btn kz-btn-ghost kz-btn-hero">Ir a mi panel</a>
+                <?php endif; ?>
             </div>
-            <div class="col-lg-5">
-                <div class="row g-3">
-                    <div class="col-6"><div class="kz-hero-dato"><div class="h3 fw-bold mb-0"><?= $totalCanchas ?></div><small>canchas activas</small></div></div>
-                    <div class="col-6"><div class="kz-hero-dato"><div class="h3 fw-bold mb-0"><?= count($deportes) ?></div><small>disciplinas</small></div></div>
-                    <div class="col-6"><div class="kz-hero-dato"><div class="h3 fw-bold mb-0">7–23 h</div><small>horario diario</small></div></div>
-                    <div class="col-6"><div class="kz-hero-dato"><div class="h3 fw-bold mb-0 text-kz-ambar"><i class="fa-solid fa-moon"></i> 18:00</div><small>tarifa nocturna</small></div></div>
+            <div class="kz-hero-sports" aria-label="Explorar por deporte">
+                <span>Elige tu deporte</span><div>
+                    <?php foreach ($deportes as $deporte): ?>
+                        <a href="<?= e(url('index.php?deporte=' . (int) $deporte['id_deporte'] . '#canchas')) ?>"><i class="fa-solid <?= e(icono_deporte_valido($deporte['icono'])) ?>" aria-hidden="true"></i><?= e($deporte['nombre']) ?></a>
+                    <?php endforeach; ?>
                 </div>
             </div>
         </div>
+        <figure class="kz-hero-visual">
+            <div class="kz-hero-orbit" aria-hidden="true"></div>
+            <img src="<?= e(url('assets/img/kickzone-court.png')) ?>" width="936" height="903" alt="Balón de fútbol junto a la línea de una cancha iluminada" fetchpriority="high" decoding="async">
+            <figcaption class="kz-hero-caption"><span class="kz-caption-icon"><i class="fa-solid fa-futbol" aria-hidden="true"></i></span><span>Espacio para tu deporte<small>Tu siguiente partido empieza con un equipo.</small></span></figcaption>
+        </figure>
     </div>
+    <div class="kz-hero-facts"><div class="container kz-facts-grid">
+        <div><strong><?= $totalCanchas ?></strong><span>Canchas en catálogo</span></div>
+        <div><strong><?= count($deportes) ?></strong><span>Disciplinas para elegir</span></div>
+        <div><strong>7:00–23:00</strong><span>Todos los días</span></div>
+        <div><span class="kz-fact-moon"><i class="fa-regular fa-moon" aria-hidden="true"></i> Juega de noche</span><span>Tarifa nocturna desde las 18:00</span></div>
+    </div></div>
 </section>
 
 <section id="canchas" class="container py-5">
@@ -132,15 +137,26 @@ require __DIR__ . '/includes/header.php';
         <?php foreach ($canchas as $c): ?>
             <?php $idDep = (int) $c['id_deporte']; ?>
             <div class="col-sm-6 col-lg-4">
-                <article class="kz-card h-100 d-flex flex-column">
-                    <?php $img = imagen_cancha_valida($c['imagen_url']); ?>
-                    <?php if ($img): ?>
-                        <img src="<?= e(url($img)) ?>" class="kz-card-imagen" alt="<?= e($c['nombre']) ?>" loading="lazy">
-                    <?php else: ?>
-                        <div class="kz-card-portada kz-portada-<?= $idDep <= 4 ? $idDep : 0 ?>">
-                            <i class="fa-solid <?= e(icono_deporte_valido($c['icono'])) ?>"></i>
-                        </div>
-                    <?php endif; ?>
+                <article class="kz-card kz-court-card h-100 d-flex flex-column">
+                    <?php
+                    $portadaPorDeporte = match ($idDep) {
+                        1 => 'assets/img/canchas/futbol5-foto.png',
+                        2 => 'assets/img/canchas/futbol7-foto.png',
+                        3 => 'assets/img/canchas/padel-foto.png',
+                        4 => 'assets/img/canchas/baloncesto-foto.png',
+                        default => '',
+                    };
+                    $img = imagen_cancha_valida($c['imagen_url'] ?? null) ?? imagen_cancha_valida($portadaPorDeporte);
+                    $imagenIlustrativa = $img !== null && str_ends_with($img, '-foto.png');
+                    ?>
+                    <figure class="kz-court-media">
+                        <?php if ($img): ?>
+                            <img src="<?= e(url($img)) ?>" class="kz-card-imagen" width="1672" height="941" alt="<?= $imagenIlustrativa ? 'Imagen ilustrativa de una cancha de ' . e($c['deporte']) : e($c['nombre']) ?>" loading="lazy" decoding="async">
+                            <?php if ($imagenIlustrativa): ?><figcaption class="kz-court-image-note">Imagen ilustrativa</figcaption><?php endif; ?>
+                        <?php else: ?>
+                            <div class="kz-card-portada kz-portada-<?= $idDep <= 4 ? $idDep : 0 ?>"><i class="fa-solid <?= e(icono_deporte_valido($c['icono'])) ?>" aria-hidden="true"></i></div>
+                        <?php endif; ?>
+                    </figure>
                     <div class="p-3 d-flex flex-column flex-grow-1">
                         <div class="d-flex justify-content-between align-items-start mb-1">
                             <span class="badge text-bg-light"><?= e($c['deporte']) ?></span>
